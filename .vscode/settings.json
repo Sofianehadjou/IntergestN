@@ -1,0 +1,13 @@
+{
+    "liveServer.settings.port": 5501
+}
+
+
+"emmet.includeLanguages": {
+
+    "vue-html": "html",
+    
+    "vue": "html"
+    
+    },
+
