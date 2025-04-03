@@ -178,8 +178,8 @@ export default {
 
 <style scoped>
 .container {
-  width: 1200px;
-  max-width: 1000px;
+  width: 90%;
+  max-width: 1200px;
   margin: 20px auto;
   padding: 20px;
   background-color: #f9f9f9;
@@ -187,8 +187,10 @@ export default {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
+/* ✅ Sélecteur de mois */
 .month-selector {
   margin-bottom: 20px;
+  text-align: center;
 }
 
 .month-selector select {
@@ -200,6 +202,7 @@ export default {
   max-width: 300px;
 }
 
+/* ✅ Boutons en colonne sur mobile */
 .button-container {
   display: flex;
   gap: 10px;
@@ -214,6 +217,8 @@ export default {
   border: none;
   border-radius: 5px;
   cursor: pointer;
+  flex: 1;
+  text-align: center;
 }
 
 .download-btn.pdf {
@@ -224,12 +229,18 @@ export default {
   opacity: 0.8;
 }
 
+/* ✅ Tableaux responsive : Ajout du scroll sur mobile */
+.styled-table-container {
+  overflow-x: auto;
+}
+
 .styled-table {
   width: 100%;
   border-collapse: collapse;
   margin: 25px 0;
   font-size: 18px;
   text-align: left;
+  min-width: 600px;
 }
 
 .styled-table thead tr {
@@ -258,4 +269,25 @@ export default {
 .styled-table tbody tr:hover {
   background-color: #f1f1f1;
 }
+
+/* ✅ Adaptation mobile */
+@media (max-width: 768px) {
+  .container {
+    width: 95%;
+    padding: 15px;
+  }
+
+  .button-container {
+    flex-direction: column;
+  }
+
+  .download-btn {
+    width: 100%;
+  }
+
+  .styled-table {
+    font-size: 14px;
+  }
+}
+
 </style>

@@ -73,7 +73,7 @@
 
 <script>
 import axios from 'axios';
-import VueApexCharts from 'vue-apexcharts';
+import VueApexCharts from "vue3-apexcharts";
 	
 	export default {
 		

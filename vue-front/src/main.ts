@@ -5,6 +5,7 @@ import App from './App.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from './views/Home.vue' 
 import Interventions from './views/Interventions.vue' 
+import Facturation from './views/Facturation.vue' 
 import Revenues from './views/Revenues.vue' 
 import Login from './components/auth/Login.vue';
 import Register from './components/auth/Register.vue';
@@ -25,23 +26,22 @@ import Dashboard from './views/Dashboard.vue'
 const vuetify = createVuetify({
   components,
   directives,
-  lang: {
-    locales: { fr },
-    current: 'fr',
-  },
+ 
 })
 
 // Assurez-vous que cette section est unique et bien configurée
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: Home, meta: { requiresAuth: false } },
+    { path: '/', component: Dashboard, meta: { requiresAuth: false } },
     { path: '/interventions', component: Interventions, meta: { requiresAuth: false }},
     { path: '/revenues', component: Revenues, meta: { requiresAuth: false } },
-    { path: '/dashboard', component:  Dashboard, meta: { requiresAuth: false } },
-    { path: '/login', component: Login },
-    { path: '/register', component: Register },
-    { path: '/logout', component: Logout },
+    { path: '/facturation', component:  Facturation, meta: { requiresAuth: false } },
+    { path: '/login', component: Login, meta: { requiresAuth: false } },
+    { path: '/register', component: Register, meta: { requiresAuth: false } },
+    { path: '/logout', component: Logout, meta: { requiresAuth: false } },
+    { path: '/logout', component: Logout, meta: { requiresAuth: false } },
+
     // Ajoutez d'autres routes ici au besoin
   ],
 })

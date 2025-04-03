@@ -95,7 +95,7 @@
 <script>
 import axios from 'axios';
 import { ref } from 'vue';
-import { VDatePicker } from 'vuetify/labs/VDatePicker'; // Importez le composant ici
+import { VDatePicker } from 'vuetify/components';
 import { format } from 'date-fns';
 
 

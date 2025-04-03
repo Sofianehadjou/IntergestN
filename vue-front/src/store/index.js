@@ -1,9 +1,9 @@
 import { createStore } from 'vuex';
 
-export default createStore({
+const store = createStore({
   state: {
-    user: null, // Les informations de l'utilisateur connecté
-    token: null // Le token JWT de l'utilisateur connecté
+    user: null,
+    token: null,
   },
   mutations: {
     setUser(state, user) {
@@ -27,6 +27,8 @@ export default createStore({
     }
   },
   getters: {
-    isAuthenticated: state => !!state.user && !!state.token
+    isAuthenticated: state => !!state.user && !!state.token,
   }
 });
+
+export default store;  // <== Assure-toi que l'export est bien défini

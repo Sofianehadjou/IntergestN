@@ -1,5 +1,5 @@
 <template>
-    <v-container>
+    <v-container class="container-home">
         <div class="bienvenue">
             <div>
                 <h1>Bienvenue dans votre tableau de bord</h1>
@@ -18,10 +18,6 @@
           <Forms @submitted="fetchData" />  <!-- On passe la méthode fetchData pour la récupérer -->
         </div>
 
-        <div>
-          <LastInterventions/>
-        </div>
-
       <!-- Section Récapitulatif -->
         <v-row>
             <v-col  >
@@ -37,11 +33,22 @@
                     </span>
                     </p>
                     <p>
-                    <strong>Total des revenus :</strong> 
-                    {{ statsMoisActuel.prixTotal }} € 
-                    <span :class="pourcentageRevenus.includes('-') ? 'red' : 'green'">
+                      <strong>Total des revenus :</strong> 
+                      <span v-if="showRevenue">{{ statsMoisActuel.prixTotal }} €</span>
+                      <span v-else>****</span>
+
+                      <v-btn 
+                        icon 
+                        variant="text" 
+                        @click="showRevenue = !showRevenue"
+                        class="ml-2"
+                      >
+                        <v-icon>{{ showRevenue ? 'mdi-eye-off' : 'mdi-eye' }}</v-icon>
+                      </v-btn>
+
+                      <span :class="pourcentageRevenus.includes('-') ? 'red' : 'green'">
                         ({{ pourcentageRevenus }})
-                    </span>
+                      </span>
                     </p>
                 </v-card-text>
                 </v-card>
@@ -97,6 +104,7 @@
     data() {
       return {
         interventions: [],
+        showRevenue: false, // Par défaut, le total des revenus est invisible
         interventionsParMois: {
           labels: [],
           datasets: [{
@@ -284,14 +292,33 @@
   
 <style scoped>
 
+  .container-home{
+    height: 100%;
+    margin-top:8%;
+  }
+
   .bienvenue {
       display: flex;
       align-items: center;
+      padding-bottom: 40px;
   }
+
+  /* Désactiver le flex sur mobile */
+@media (max-width: 768px) {
+    .bienvenue {
+        display: block;
+        text-align: center; /* Optionnel : centre le texte */
+    }
+
+    .bienvenue div {
+        margin-bottom: 15px; /* Ajoute un espacement entre les éléments */
+    }
+}
     
     h1 {
       font-size: 2rem;
       margin-bottom: 20px;
+      line-height: 1;
     }
 
     .green {

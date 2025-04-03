@@ -1,100 +1,95 @@
 <template>
   <v-app id="inspire">
-
-
+    <!-- Navigation Drawer : Visible en permanence sur PC, rétractable sur mobile -->
     <v-navigation-drawer 
-      v-model="drawer" 
-      expand-on-hover
-      permanent  
+      v-model="drawer"
+      app
+      :permanent="!isMobile" 
+      :temporary="isMobile"
     >
       <v-list>
-        <a v-if="showAccueilButton" href="/dashboard">
+        <router-link to="/" class="nav-link">
           <v-list-item title="Tableau de bord" prepend-icon="mdi-home"></v-list-item>
-        </a>
-      </v-list>
-
-      <v-list>
-        <a href="/interventions">
-          <v-list-item title="Mes interventions" prepend-icon="mdi-format-list-checkbox"></v-list-item>
-        </a>
+        </router-link>
       </v-list>
 
       <v-divider></v-divider>
 
       <v-list>
-        <a href="/revenues">
-          <v-list-item @click="goToRevenues" title="Revenus" prepend-icon="mdi-wallet"></v-list-item>
-        </a>
+        <router-link to="/interventions" class="nav-link">
+          <v-list-item title="Mes interventions" prepend-icon="mdi-format-list-checkbox"></v-list-item>
+        </router-link>
+      </v-list>
+
+      <v-divider></v-divider>
+
+      <v-list>
+        <router-link to="/revenues" class="nav-link">
+          <v-list-item title="Revenus" prepend-icon="mdi-wallet"></v-list-item>
+        </router-link>
+      </v-list>
+
+      <v-divider></v-divider>
+
+      <v-list>
+        <router-link to="/facturation" class="nav-link">
+          <v-list-item title="Facturation" prepend-icon="mdi-wallet"></v-list-item>
+        </router-link>
       </v-list>
     </v-navigation-drawer>
 
-    <v-app-bar 
-      scroll-behavior="elevate inverted" 
-      scroll-threshold="10"
-    >
-      <template >
-        <v-app-bar-nav-icon></v-app-bar-nav-icon>
-      </template>
-
+    <!-- App Bar avec bouton menu uniquement sur mobile -->
+    <v-app-bar scroll-behavior="elevate inverted" scroll-threshold="10">
+      <v-app-bar-nav-icon v-if="isMobile" @click="drawer = !drawer"></v-app-bar-nav-icon>
       <v-app-bar-title>Bonjour Sofiane 👋</v-app-bar-title>
     </v-app-bar>
 
-
-    <v-container fluid class="fill-height full-width main-content">
+    <!-- Contenu principal -->
+    <v-container fluid class="fill-height main-content">
       <router-view />
     </v-container>
   </v-app>
 </template>
 
 <script setup>
-  import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 
+const drawer = ref(true) // Drawer ouvert par défaut sur PC
+const isMobile = ref(window.innerWidth < 768)
 
+const checkScreenSize = () => {
+  isMobile.value = window.innerWidth < 768
+  drawer.value = !isMobile.value // Fermé sur mobile, ouvert sur PC
+}
 
-  const drawer = ref(null)
-</script>
+onMounted(() => {
+  checkScreenSize()
+  window.addEventListener('resize', checkScreenSize)
+})
 
-<script>
-  export default {
-    data: () => ({ drawer: null }),
-
-    methods: {
-      goToInterventions() {
-        this.$router.push({ name: 'interventions' });
-      },
-      goToRevenues() {
-        this.$router.push({ name: 'revenues' });
-      }
-    },
-    computed: {
-    // Cette propriété calculée détermine si le bouton Accueil doit être affiché
-    showAccueilButton() {
-      return this.$route.path === '/interventions' || this.$route.path === '/revenues';
-    },
-  },
-    
-  }
+onUnmounted(() => {
+  window.removeEventListener('resize', checkScreenSize)
+})
 </script>
 
 <style scoped>
-@media (min-width: 1024px) {
-    #app {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 0;
-    }
+/* Styles pour les liens de navigation */
+.nav-link {
+  text-decoration: none;
+  color: inherit;
 }
 
+/* Ajustement du contenu principal */
 .main-content {
-    width: 100%;
-    max-width: none;
-    padding-left: 260px; /* Ajuste en fonction de la largeur de ton drawer */
+  width: 100%;
+  max-width: none;
+  padding-left: 260px; /* Drawer Desktop */
 }
 
-.full-width {
-  width: 100% !important;
-  max-width: none !important;
+/* Mobile: Retirer l'espace du drawer */
+@media (max-width: 768px) {
+  .main-content {
+    padding-left: 0;
+  }
 }
-
 </style>
