@@ -21,6 +21,7 @@
 
 <script>
 import axios from 'axios';
+import { api } from '/api.js'; // Importer l'instance axios
 
 export default {
   data() {
@@ -33,7 +34,7 @@ export default {
   },
   methods: {
     fetchInterventions() {
-      axios.get('http://localhost:3000/api/intervention')
+      api.get('/intervention')
       .then(response => {
         const interventions = response.data;
         const interventionsParType = {};

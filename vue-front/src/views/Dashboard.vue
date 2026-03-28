@@ -1,334 +1,449 @@
 <template>
-    <v-container class="container-home">
-        <div class="bienvenue">
+  <v-container fluid class="dashboard">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Tableau de bord</p>
+        <h1>Bonjour Sofiane, voici ton activité</h1>
+        <p class="hero-copy">
+          Un point rapide sur le mois en cours, les revenus récents et les
+          dernières interventions enregistrées.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <v-btn color="primary" size="large" prepend-icon="mdi-plus" @click="toggleForm">
+          Nouvelle intervention
+        </v-btn>
+      </div>
+    </section>
+
+    <v-dialog v-model="showForm" max-width="1180">
+      <v-card class="dialog-card" rounded="xl" elevation="0">
+        <div class="dialog-card__header">
+          <div>
+            <p class="eyebrow">Ajout rapide</p>
+            <h2>Nouvelle intervention</h2>
+          </div>
+          <v-btn icon="mdi-close" variant="text" @click="showForm = false" />
+        </div>
+
+        <Forms @submitted="handleSubmitted" />
+      </v-card>
+    </v-dialog>
+
+    <v-row class="mt-1">
+      <v-col cols="12" md="6" xl="3">
+        <KpiCard
+          title="Interventions du mois"
+          :value="stats.nombre"
+          :subtitle="`${totalInterventions} au total`"
+          :evolution="variations.nombre"
+          icon="mdi-briefcase-outline"
+        />
+      </v-col>
+
+      <v-col cols="12" md="6" xl="3">
+        <KpiCard
+          title="Revenus du mois"
+          :value="formatCurrency(stats.revenus)"
+          :subtitle="`Objectif perso: ${formatCurrency(stats.revenusCible)}`"
+          :evolution="variations.revenus"
+          icon="mdi-cash-multiple"
+        />
+      </v-col>
+
+      <v-col cols="12" md="6" xl="3">
+        <KpiCard
+          title="Panier moyen"
+          :value="formatCurrency(moyenne)"
+          subtitle="Calculé sur le mois en cours"
+          icon="mdi-chart-line-variant"
+        />
+      </v-col>
+
+      <v-col cols="12" md="6" xl="3">
+        <KpiCard
+          title="Type dominant"
+          :value="typeDominant"
+          :subtitle="typeDominantCount ? `${typeDominantCount} intervention(s)` : 'Aucune donnée ce mois-ci'"
+          icon="mdi-star-four-points-outline"
+        />
+      </v-col>
+    </v-row>
+
+    <v-row>
+      <v-col cols="12" lg="8">
+        <v-card class="dashboard-card" rounded="xl" elevation="0">
+          <div class="section-header">
             <div>
-                <h1>Bienvenue dans votre tableau de bord</h1>
+              <p class="eyebrow">Tendance</p>
+              <h2>Évolution des revenus</h2>
             </div>
-            <div class="ml-5">
-                <!-- Bouton pour afficher le formulaire -->
-                <v-btn 
-                    color="red" 
-                    @click="toggleForm" 
-                    size="large"
-                    >Ajouter une inter</v-btn>
+            <span class="section-chip">6 derniers mois</span>
+          </div>
+          <EvolutionMensuelle :data="interventions" />
+        </v-card>
+      </v-col>
+
+      <v-col cols="12" lg="4">
+        <v-card class="dashboard-card" rounded="xl" elevation="0">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Répartition</p>
+              <h2>Types du mois</h2>
             </div>
-        </div>
-        <!-- Formulaire d'ajout d'intervention -->
-        <div v-if="showForm">
-          <Forms @submitted="fetchData" />  <!-- On passe la méthode fetchData pour la récupérer -->
-        </div>
+          </div>
+          <DoughnutChart :chartData="chartData" />
+        </v-card>
+      </v-col>
+    </v-row>
 
-      <!-- Section Récapitulatif -->
-        <v-row>
-            <v-col  >
-                <v-card class="pa-4" variant="outlined" height="250">
-                <v-card-title>📅 Statistiques du Mois</v-card-title>
-                <v-card-text>
-                    <p><strong>Mois :</strong> {{ nomMoisActuel }}</p>
-                    <p>
-                    <strong>Nombre d'interventions :</strong> 
-                    {{ statsMoisActuel.nombreInterventions }} 
-                    <span :class="pourcentageInterventions.includes('-') ? 'red' : 'green'">
-                        ({{ pourcentageInterventions }})
-                    </span>
-                    </p>
-                    <p>
-                      <strong>Total des revenus :</strong> 
-                      <span v-if="showRevenue">{{ statsMoisActuel.prixTotal }} €</span>
-                      <span v-else>****</span>
+    <v-row>
+      <v-col cols="12" lg="7">
+        <v-card class="dashboard-card" rounded="xl" elevation="0">
+          <LastInterventions :data="interventions" />
+        </v-card>
+      </v-col>
 
-                      <v-btn 
-                        icon 
-                        variant="text" 
-                        @click="showRevenue = !showRevenue"
-                        class="ml-2"
-                      >
-                        <v-icon>{{ showRevenue ? 'mdi-eye-off' : 'mdi-eye' }}</v-icon>
-                      </v-btn>
+      <v-col cols="12" lg="5">
+        <v-card class="dashboard-card dashboard-card--highlight" rounded="xl" elevation="0">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Vue rapide</p>
+              <h2>Bilan du mois</h2>
+            </div>
+          </div>
 
-                      <span :class="pourcentageRevenus.includes('-') ? 'red' : 'green'">
-                        ({{ pourcentageRevenus }})
-                      </span>
-                    </p>
-                </v-card-text>
-                </v-card>
-            </v-col>
+          <div class="highlight-grid">
+            <article>
+              <span>Montant cumulé</span>
+              <strong>{{ formatCurrency(stats.revenus) }}</strong>
+            </article>
+            <article>
+              <span>Interventions facturées</span>
+              <strong>{{ stats.nombre }}</strong>
+            </article>
+            <article>
+              <span>Meilleur type</span>
+              <strong>{{ typeDominant }}</strong>
+            </article>
+            <article>
+              <span>Dernière activité</span>
+              <strong>{{ latestInterventionDate }}</strong>
+            </article>
+          </div>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
+</template>
 
-            <v-col cols="12" md="6">
-                <v-card class="pa-4" variant="outlined" height="250">
-                <v-card-title>📊 Interventions par Type</v-card-title>
-                <v-card-text>
-                    <BarChart v-if="chartData.labels.length > 0" :chartData="chartData" />
-                </v-card-text>
-                </v-card>
-            </v-col>
-        </v-row>
+<script>
+import Forms from '../components/FormIntervention.vue'
+import DoughnutChart from '../components/DoughnutChart.vue'
+import EvolutionMensuelle from '../components/EvolutionMensuelle.vue'
+import LastInterventions from '../components/LastInterventionsCard.vue'
+import KpiCard from '../components/KpiCard.vue'
+import { api } from '/api.js'
 
-  
-      <!-- Graphique de l'évolution des interventions -->
-      <v-row>
-        <v-col cols="12">
-          <v-card class="pa-4" variant="outlined">
-            <v-card-title>📈 Évolution des interventions par mois</v-card-title>
-            <v-card-text>
-              <LineChart v-if="evolutionData.labels.length > 0" :chartData="evolutionData" />
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-  
-    </v-container>
-  </template>
-  
-  <script>
-  import axios from 'axios';
-  import BarChart from '../components/BarChart.vue';
-  import LineChart from '../components/LineChart.vue';
-  import Forms from '../components/FormIntervention.vue'; // Composant Formulaire
-  import { toRaw } from 'vue';  // Importation de la fonction toRaw
-  import LastInterventions from '../components/LastInterventionsCard.vue';
+export default {
+  name: 'DashboardView',
+  components: {
+    Forms,
+    DoughnutChart,
+    EvolutionMensuelle,
+    LastInterventions,
+    KpiCard
+  },
 
-  
-  import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
-  
-  ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
-  
-  export default {
-    name: 'Dashboard',
-    components: {
-      LastInterventions,
-      BarChart,
-      LineChart,
-      Forms,  // Ajout du composant Formulaire
+  data() {
+    return {
+      interventions: [],
+      stats: {
+        nombre: 0,
+        revenus: 0,
+        revenusCible: 2500,
+        types: {}
+      },
+      previousMonthStats: {
+        nombre: 0,
+        revenus: 0
+      },
+      showForm: false
+    }
+  },
+
+  async mounted() {
+    await this.fetchData()
+  },
+
+  computed: {
+    totalInterventions() {
+      return this.interventions.length
     },
-    data() {
+
+    moyenne() {
+      return this.stats.nombre ? this.stats.revenus / this.stats.nombre : 0
+    },
+
+    typeDominantEntry() {
+      return Object.entries(this.stats.types)
+        .sort((a, b) => b[1] - a[1])[0] || ['-', 0]
+    },
+
+    typeDominant() {
+      return this.typeDominantEntry[0]
+    },
+
+    typeDominantCount() {
+      return this.typeDominantEntry[1]
+    },
+
+    chartData() {
       return {
-        interventions: [],
-        showRevenue: false, // Par défaut, le total des revenus est invisible
-        interventionsParMois: {
-          labels: [],
-          datasets: [{
-            label: 'Interventions par Mois',
-            data: [],
-            borderColor: 'blue',
-            backgroundColor: 'rgba(0, 0, 255, 0.5)',
-            fill: false
-          }]
-        },
-        statsMoisActuel: {
-          prixTotal: 0,
-          nombreInterventions: 0,
-          interventionsParType: {}
-        },
-        evolutionMois: {},
-        interventionsParTypeSelectedMonth: {},
-        showForm: false // Variable pour afficher/masquer le formulaire
-      };
-    },
-    async mounted() {
-      await this.fetchData(); // Appel pour récupérer et traiter les données au montage
-    },
-    methods: {
-      toggleForm() {
-        this.showForm = !this.showForm;  // Toggle pour afficher/masquer le formulaire
-      },
-  
-      async fetchData() {
-        try {
-          const response = await axios.get('http://localhost:3000/api/intervention');
-          const interventions = response.data;
-          console.log("Données API :", interventions); // Vérification des données reçues
-          this.processStats(interventions); // Traitement des données pour les graphiques
-        } catch (error) {
-          console.error("Erreur lors de la récupération des données :", error);
-        }
-      },
-  
-      processStats(interventions) {
-        const statsParMois = {};
-        const today = new Date();
-        const currentMonthKey = `${today.getMonth() + 1}/${today.getFullYear()}`;
-  
-        interventions.forEach(intervention => {
-          const date = new Date(intervention.date);
-          const mois = `${date.getMonth() + 1}/${date.getFullYear()}`;
-  
-          if (!statsParMois[mois]) {
-            statsParMois[mois] = {
-              prixTotal: 0,
-              nombreInterventions: 0,
-              interventionsParType: {}
-            };
+        labels: Object.keys(this.stats.types),
+        datasets: [
+          {
+            data: Object.values(this.stats.types),
+            backgroundColor: ['#0f766e', '#14b8a6', '#f59e0b', '#3b82f6', '#f97316', '#8b5cf6', '#ef4444'],
+            borderWidth: 0
           }
-  
-          statsParMois[mois].prixTotal += intervention.prixIntervention;
-          statsParMois[mois].nombreInterventions++;
-  
-          const type = intervention.typeIntervention;
-          if (!statsParMois[mois].interventionsParType[type]) {
-            statsParMois[mois].interventionsParType[type] = 0;
-          }
-          statsParMois[mois].interventionsParType[type]++;
-        });
-  
-        // Copie brute des données pour éviter le Proxy
-        this.statsMoisActuel = toRaw(statsParMois[currentMonthKey]) || { prixTotal: 0, nombreInterventions: 0, interventionsParType: {} };
-        this.evolutionMois = toRaw(statsParMois);
-  
-        console.log('Données pour les graphiques des interventions par mois :', this.evolutionMois); // Vérification des données traitées
+        ]
       }
     },
-  
-    computed: {
-      chartData() {
-        console.log("Données pour les interventions par type : ", this.statsMoisActuel);
-        return {
-          labels: Object.keys(this.statsMoisActuel.interventionsParType),
-          datasets: [
-            {
-              label: 'Interventions par Type',
-              data: Object.values(this.statsMoisActuel.interventionsParType),
-              backgroundColor: ['#ff6384', '#36a2eb', '#ffce56', '#4bc0c0']
-            }
-          ]
-        };
-      },
-  
-      evolutionData() {
-        console.log("Données pour l'évolution mensuelle : ", this.evolutionMois);
-        return {
-          labels: Object.keys(this.evolutionMois), // Mois
-          datasets: [
-            {
-              label: 'Nombre d’interventions',
-              data: Object.values(this.evolutionMois).map(stats => stats.nombreInterventions), // Nombre d'interventions par mois
-              borderColor: '#36a2eb',
-              fill: false
-            }
-          ]
-        };
-      },
-  
-      nomMoisActuel() {
-        const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
-        const today = new Date();
-        return `${mois[today.getMonth()]} ${today.getFullYear()}`;
-      },
 
-    nomMoisPrecedent() {
-        const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
-        const today = new Date();
-        const lastMonth = new Date(today.setMonth(today.getMonth() - 1));
-        return `${mois[lastMonth.getMonth()]} ${lastMonth.getFullYear()}`;
+    variations() {
+      return {
+        nombre: this.formatVariation(this.stats.nombre, this.previousMonthStats.nombre, 'vs mois dernier'),
+        revenus: this.formatVariation(this.stats.revenus, this.previousMonthStats.revenus, 'vs mois dernier')
+      }
     },
 
-    statsMoisPrecedent() {
-        const today = new Date();
-        const lastMonthKey = `${today.getMonth()}/${today.getFullYear()}`;
-        return this.evolutionMois[lastMonthKey] || { prixTotal: 0, nombreInterventions: 0 };
+    latestInterventionDate() {
+      if (!this.interventions.length) {
+        return 'Aucune'
+      }
+
+      const latest = this.interventions
+        .slice()
+        .sort((a, b) => new Date(b.date) - new Date(a.date))[0]
+
+      return new Date(latest.date).toLocaleDateString('fr-FR')
+    }
+  },
+
+  methods: {
+    toggleForm() {
+      this.showForm = !this.showForm
     },
 
-    pourcentageInterventions() {
-        const prev = this.statsMoisPrecedent.nombreInterventions;
-        const curr = this.statsMoisActuel.nombreInterventions;
-        if (prev === 0) return 'N/A'; // Évite la division par zéro
-        return (((curr - prev) / prev) * 100).toFixed(1) + '%';
+    async handleSubmitted() {
+      this.showForm = false
+      await this.fetchData()
     },
 
-    pourcentageRevenus() {
-        const prev = this.statsMoisPrecedent.prixTotal;
-        const curr = this.statsMoisActuel.prixTotal;
-        if (prev === 0) return 'N/A'; // Évite la division par zéro
-        return (((curr - prev) / prev) * 100).toFixed(1) + '%';
-    }, 
+    async fetchData() {
+      const { data } = await api.get('/intervention')
+      this.interventions = data
+      this.computeStats()
+    },
 
-    statsJoursPrecedent() {
-        const today = new Date();
-        const jourActuel = today.getDate(); // Ex: 15 février → on prend du 1 au 15 janvier
+    computeStats() {
+      const today = new Date()
+      const currentMonth = today.getMonth()
+      const currentYear = today.getFullYear()
+      const previousMonthDate = new Date(currentYear, currentMonth - 1, 1)
+      const previousMonth = previousMonthDate.getMonth()
+      const previousMonthYear = previousMonthDate.getFullYear()
 
-        // Mois précédent
-        const lastMonth = new Date(today);
-        lastMonth.setMonth(lastMonth.getMonth() - 1);
-        const lastMonthKey = `${lastMonth.getMonth() + 1}/${lastMonth.getFullYear()}`;
+      const current = {
+        revenus: 0,
+        nombre: 0,
+        types: {}
+      }
 
-        if (!this.evolutionMois[lastMonthKey]) {
-            return { prixTotal: 0, nombreInterventions: 0 };
+      const previous = {
+        revenus: 0,
+        nombre: 0
+      }
+
+      this.interventions.forEach(intervention => {
+        const date = new Date(intervention.date)
+        const amount = Number(intervention.prixIntervention || 0)
+
+        if (date.getMonth() === currentMonth && date.getFullYear() === currentYear) {
+          current.revenus += amount
+          current.nombre += 1
+          current.types[intervention.typeIntervention] = (current.types[intervention.typeIntervention] || 0) + 1
         }
 
-        // Filtrer les interventions du mois précédent entre le 1 et jourActuel
-        let prixTotal = 0;
-        let nombreInterventions = 0;
+        if (date.getMonth() === previousMonth && date.getFullYear() === previousMonthYear) {
+          previous.revenus += amount
+          previous.nombre += 1
+        }
+      })
 
-        this.interventions.forEach(intervention => {
-            const date = new Date(intervention.date);
-            const mois = `${date.getMonth() + 1}/${date.getFullYear()}`;
-            if (mois === lastMonthKey && date.getDate() <= jourActuel) {
-                prixTotal += intervention.prixIntervention;
-                nombreInterventions++;
-            }
-        });
-
-        return { prixTotal, nombreInterventions };
+      this.stats = {
+        ...current,
+        revenusCible: 2500
+      }
+      this.previousMonthStats = previous
     },
 
-    pourcentageInterventionsJours() {
-        const prev = this.statsJoursPrecedent.nombreInterventions;
-        const curr = this.statsMoisActuel.nombreInterventions;
-        if (prev === 0) return 'N/A';
-        return (((curr - prev) / prev) * 100).toFixed(1) + '%';
+    formatCurrency(value) {
+      return new Intl.NumberFormat('fr-FR', {
+        style: 'currency',
+        currency: 'EUR'
+      }).format(Number(value || 0))
     },
 
-    pourcentageRevenusJours() {
-        const prev = this.statsJoursPrecedent.prixTotal;
-        const curr = this.statsMoisActuel.prixTotal;
-        if (prev === 0) return 'N/A';
-        return (((curr - prev) / prev) * 100).toFixed(1) + '%';
-    },
+    formatVariation(currentValue, previousValue, suffix) {
+      if (!currentValue && !previousValue) {
+        return `0% ${suffix}`
+      }
 
+      if (!previousValue) {
+        return `+100% ${suffix}`
+      }
 
+      const variation = ((currentValue - previousValue) / previousValue) * 100
+      const prefix = variation > 0 ? '+' : ''
+      return `${prefix}${variation.toFixed(0)}% ${suffix}`
     }
-  };
-  </script>
-  
-<style scoped>
-
-  .container-home{
-    height: 100%;
-    margin-top:8%;
   }
-
-  .bienvenue {
-      display: flex;
-      align-items: center;
-      padding-bottom: 40px;
-  }
-
-  /* Désactiver le flex sur mobile */
-@media (max-width: 768px) {
-    .bienvenue {
-        display: block;
-        text-align: center; /* Optionnel : centre le texte */
-    }
-
-    .bienvenue div {
-        margin-bottom: 15px; /* Ajoute un espacement entre les éléments */
-    }
 }
-    
-    h1 {
-      font-size: 2rem;
-      margin-bottom: 20px;
-      line-height: 1;
-    }
+</script>
 
-    .green {
-    color: green;
-    font-weight: bold;
+<style scoped>
+.dashboard {
+  padding: 24px;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f5f9fc 0%, #eef7f3 100%);
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+  margin-bottom: 24px;
+  border-radius: 28px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background:
+    radial-gradient(circle at top right, rgba(59, 130, 246, 0.14), transparent 28%),
+    linear-gradient(135deg, #ffffff 0%, #f6fbff 56%, #effaf7 100%);
+}
+
+.hero-actions {
+  display: flex;
+  align-items: flex-start;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  color: #0f766e;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero h1,
+.section-header h2 {
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.hero-copy {
+  color: #475569;
+  max-width: 58ch;
+}
+
+.dashboard-card {
+  height: 100%;
+  padding: 22px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #ffffff;
+}
+
+.dialog-card {
+  padding: 18px;
+  background: linear-gradient(180deg, #f8fcff 0%, #ffffff 100%);
+}
+
+.dialog-card__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.dashboard-card--highlight {
+  background:
+    radial-gradient(circle at top left, rgba(20, 184, 166, 0.16), transparent 30%),
+    linear-gradient(180deg, #ffffff 0%, #f3fbf8 100%);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.section-chip {
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: #0f766e;
+  background: rgba(15, 118, 110, 0.1);
+}
+
+.highlight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.highlight-grid article {
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.highlight-grid span {
+  display: block;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.highlight-grid strong {
+  color: #0f172a;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 960px) {
+  .dashboard {
+    padding: 16px;
   }
 
-  .red {
-    color: red;
-    font-weight: bold;
+  .hero,
+  .section-header {
+    flex-direction: column;
+    align-items: stretch;
   }
+
+  .dashboard-card {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .highlight-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
-  

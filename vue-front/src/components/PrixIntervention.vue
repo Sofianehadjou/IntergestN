@@ -74,6 +74,7 @@
 <script>
 import axios from 'axios';
 import VueApexCharts from "vue3-apexcharts";
+import { api } from '/api.js'; 
 	
 	export default {
 		
@@ -100,7 +101,10 @@ import VueApexCharts from "vue3-apexcharts";
   
   async mounted() {
     try {
-      const response = await axios.get('http://localhost:3000/api/intervention');
+
+      const API_BASE_URL = import.meta.env.LOCAL_API_BASE_URL;
+
+      const response = await api.get('/intervention');
       this.interventions = response.data;
       this.processInterventions();
       this.calculateCurrentMonthStats();

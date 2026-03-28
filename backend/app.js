@@ -22,20 +22,56 @@ app.use(express.json());
 
   // Route GET pour récupérer toutes les interventions
 app.get('/api/intervention', (req, res, next) => {
-  Intervention.find()
+  Intervention.find().sort({ date: -1 }).lean()
     .then(interventions => res.status(200).json(interventions))
     .catch(error => res.status(400).json({error}));
 });
 
   //Post intervention
-  app.post('/api/intervention', (req, res, next) => {
-    const intervention = new Intervention({
-      ...req.body
-    });
-    intervention.save() 
-      .then(() => res.status(201).json({ message: 'inter ajoutée !'}))
-      .catch(error => res.status(400).json({ error }));
+app.post('/api/intervention', (req, res, next) => {
+  const intervention = new Intervention({
+    ...req.body
   });
+  intervention.save() 
+    .then(() => res.status(201).json({ message: 'inter ajoutée !'}))
+    .catch(error => res.status(400).json({ error }));
+});
+
+app.put('/api/intervention/:id', async (req, res) => {
+  try {
+    const updatedIntervention = await Intervention.findById(req.params.id);
+
+    if (!updatedIntervention) {
+      return res.status(404).json({ error: 'Intervention introuvable' });
+    }
+
+    updatedIntervention.jeton = req.body.jeton;
+    updatedIntervention.date = req.body.date;
+    updatedIntervention.typeIntervention = req.body.typeIntervention;
+    updatedIntervention.prixIntervention = req.body.prixIntervention;
+    updatedIntervention.note = req.body.note;
+
+    await updatedIntervention.save();
+
+    res.status(200).json(updatedIntervention);
+  } catch (error) {
+    res.status(400).json({ error });
+  }
+});
+
+app.delete('/api/intervention/:id', async (req, res) => {
+  try {
+    const deletedIntervention = await Intervention.findByIdAndDelete(req.params.id);
+
+    if (!deletedIntervention) {
+      return res.status(404).json({ error: 'Intervention introuvable' });
+    }
+
+    res.status(200).json({ message: 'Intervention supprimée avec succès' });
+  } catch (error) {
+    res.status(400).json({ error });
+  }
+});
 
 
   // Import du modèle utilisateur

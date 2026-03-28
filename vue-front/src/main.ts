@@ -26,7 +26,25 @@ import Dashboard from './views/Dashboard.vue'
 const vuetify = createVuetify({
   components,
   directives,
- 
+  theme: {
+    defaultTheme: 'interventionsTheme',
+    themes: {
+      interventionsTheme: {
+        dark: false,
+        colors: {
+          primary: '#0f766e',
+          secondary: '#0f172a',
+          accent: '#f59e0b',
+          background: '#f4f9fc',
+          surface: '#ffffff',
+          info: '#0284c7',
+          success: '#15803d',
+          warning: '#b45309',
+          error: '#b91c1c'
+        }
+      }
+    }
+  }
 })
 
 // Assurez-vous que cette section est unique et bien configurée

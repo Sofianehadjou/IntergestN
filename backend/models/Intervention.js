@@ -10,4 +10,6 @@ const interventionSchema = mongoose.Schema({
   note: { type: String, required: false },
 });
 
+interventionSchema.index({ date: -1 });
+
 module.exports = mongoose.model('Intervention', interventionSchema);

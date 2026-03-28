@@ -4,6 +4,8 @@ const { body, validationResult } = require('express-validator');
 const router = express.Router();
 const Intervention = require('../models/intervention');
 
+
+
 // Route pour ajouter une intervention (méthode POST) avec validation
 router.post('/interventions', [
   body('jeton').isNumeric(),
@@ -25,6 +27,8 @@ router.post('/interventions', [
     res.status(500).json({ error: 'Erreur lors de l\'ajout de l\'intervention' });
   }
 });
+
+
 
 // ... Autres routes ...
 
