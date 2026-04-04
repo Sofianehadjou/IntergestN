@@ -130,16 +130,17 @@ export default {
 
 <style scoped>
 .invoice-preview {
-  width: 794px;
-  height: 1123px;
-  padding: 36px;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  padding: 12mm;
+  margin: 0 auto;
   background: #ffffff;
   color: #0f172a;
   box-sizing: border-box;
   font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 
 .invoice-preview__top,

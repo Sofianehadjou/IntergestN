@@ -1,27 +1,14 @@
-import axios from 'axios';
-
-const API_URL = 'http://localhost:3000/api';
+import { api } from '/api.js'
 
 const authService = {
   async login(email, password) {
-    try {
-      const response = await axios.post(`${API_URL}/login`, { email, password });
-      return response.data.token;
-    } catch (error) {
-      throw new Error('Login failed');
-    }
+    const response = await api.post('/login', { email, password })
+    return response.data
   },
-  async register(email, password) {
-    try {
-      const response = await axios.post(`${API_URL}/signup`, { email, password });
-      return response.data;
-    } catch (error) {
-      throw new Error('Registration failed');
-    }
-  },
-  async logout() {
-    // Code pour déconnecter l'utilisateur (par exemple, suppression du token JWT)
+  async register(pseudo, email, password) {
+    const response = await api.post('/signup', { pseudo, email, password })
+    return response.data
   }
-};
+}
 
-export default authService;
+export default authService

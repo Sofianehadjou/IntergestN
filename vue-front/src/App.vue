@@ -1,6 +1,7 @@
 <template>
   <v-app class="app-shell">
     <v-navigation-drawer
+      v-if="isAuthenticated"
       v-model="drawer"
       :permanent="!isMobile"
       :temporary="isMobile"
@@ -39,15 +40,18 @@
 
       <div class="drawer-footer">
         <div class="drawer-footer__card">
-          <span>Vue active</span>
-          <strong>{{ currentPage.title }}</strong>
-          <small>{{ currentPage.subtitle }}</small>
+          <span>Connecte en tant que</span>
+          <strong>{{ userDisplayName }}</strong>
+          <small>{{ userEmail }}</small>
+          <v-btn color="primary" variant="tonal" class="mt-3" @click="logout">
+            Se deconnecter
+          </v-btn>
         </div>
       </div>
     </v-navigation-drawer>
 
-    <v-app-bar flat class="app-shell__bar">
-      <v-app-bar-nav-icon v-if="isMobile" @click="drawer = !drawer" />
+    <v-app-bar flat class="app-shell__bar" :class="{ 'app-shell__bar--public': !isAuthenticated }">
+      <v-app-bar-nav-icon v-if="isAuthenticated && isMobile" @click="drawer = !drawer" />
 
       <div class="topbar-copy">
         <p class="topbar-copy__eyebrow">{{ currentDateLabel }}</p>
@@ -56,14 +60,20 @@
 
       <v-spacer />
 
-      <div class="topbar-actions">
+      <div v-if="isAuthenticated" class="topbar-actions">
+        <v-chip class="topbar-env-chip" :color="environmentColor" variant="flat">
+          {{ environmentLabel }}
+        </v-chip>
+        <v-chip class="topbar-user-chip" variant="flat" prepend-icon="mdi-account-circle-outline">
+          {{ userDisplayName }}
+        </v-chip>
         <v-chip class="topbar-chip" variant="flat">
           {{ currentPage.subtitle }}
         </v-chip>
       </div>
     </v-app-bar>
 
-    <v-main class="app-shell__main">
+    <v-main class="app-shell__main" :class="{ 'app-shell__main--public': !isAuthenticated }">
       <div class="app-shell__background"></div>
       <router-view />
     </v-main>
@@ -72,43 +82,77 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useStore } from 'vuex'
 
 const route = useRoute()
+const router = useRouter()
+const store = useStore()
 
 const navItems = [
   {
     to: '/',
     label: 'Tableau de bord',
-    description: 'Vue d’ensemble de l’activité',
+    description: 'Vue d ensemble de l activite',
     icon: 'mdi-view-dashboard-outline',
-    subtitle: 'KPIs, activité récente et tendances'
+    subtitle: 'KPIs, activite recente et tendances'
   },
   {
     to: '/interventions',
     label: 'Interventions',
     description: 'Historique, filtres et exports',
     icon: 'mdi-clipboard-text-outline',
-    subtitle: 'Liste détaillée et suivi opérationnel'
+    subtitle: 'Liste detaillee et suivi operationnel'
   },
   {
     to: '/revenues',
     label: 'Revenus',
-    description: 'Analyse des montants et rentabilité',
+    description: 'Analyse des montants et rentabilite',
     icon: 'mdi-cash-refund',
-    subtitle: 'Lecture financière par période'
+    subtitle: 'Lecture financiere par periode'
   },
   {
     to: '/facturation',
     label: 'Facturation',
-    description: 'Préparation et aperçu des factures',
+    description: 'Preparation et apercu des factures',
     icon: 'mdi-file-document-edit-outline',
-    subtitle: 'Création et export des documents'
+    subtitle: 'Creation et export des documents'
+  },
+  {
+    to: '/profile',
+    label: 'Profil',
+    description: 'Compte actuellement connecte',
+    icon: 'mdi-account-circle-outline',
+    subtitle: 'Verification du compte actif'
   }
 ]
 
 const drawer = ref(true)
 const isMobile = ref(window.innerWidth < 960)
+
+const isAuthenticated = computed(() => store.getters.isAuthenticated)
+const userEmail = computed(() => store.getters.user?.email || 'Utilisateur')
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').toLowerCase()
+const userDisplayName = computed(() => {
+  const user = store.getters.user
+  if (user?.pseudo) {
+    return user.pseudo
+  }
+
+  if (user?.email) {
+    return user.email.split('@')[0]
+  }
+
+  return 'Utilisateur'
+})
+const environmentLabel = computed(() => {
+  if (apiBaseUrl.includes('localhost') || apiBaseUrl.includes('127.0.0.1')) {
+    return 'LOCAL'
+  }
+
+  return 'PROD'
+})
+const environmentColor = computed(() => environmentLabel.value === 'LOCAL' ? 'warning' : 'success')
 
 const checkScreenSize = () => {
   isMobile.value = window.innerWidth < 960
@@ -121,7 +165,19 @@ const handleNavigation = () => {
   }
 }
 
+const logout = async () => {
+  await store.dispatch('logoutUser')
+  await router.push('/login')
+}
+
 const currentPage = computed(() => {
+  if (!isAuthenticated.value) {
+    return {
+      title: route.path === '/register' ? 'Inscription' : 'Connexion',
+      subtitle: 'Acces securise a l application'
+    }
+  }
+
   const page = navItems.find(item => item.to === route.path)
   if (page) {
     return {
@@ -132,7 +188,7 @@ const currentPage = computed(() => {
 
   return {
     title: 'Gestion Intervention',
-    subtitle: 'Pilotage de l’activité'
+    subtitle: 'Pilotage de l activite'
   }
 })
 
@@ -253,10 +309,6 @@ onUnmounted(() => {
   color: #0f766e;
 }
 
-.nav-link__content {
-  min-width: 0;
-}
-
 .nav-link__content strong {
   display: block;
   color: #0f172a;
@@ -282,13 +334,13 @@ onUnmounted(() => {
   background: linear-gradient(180deg, #ffffff 0%, #f5fbf8 100%);
 }
 
-.drawer-footer__card span,
-.drawer-footer__card small {
+.drawer-footer__card span {
   color: #64748b;
 }
 
-.drawer-footer__card strong {
-  color: #0f172a;
+.drawer-footer__card small {
+  color: #64748b;
+  overflow-wrap: anywhere;
 }
 
 .app-shell__bar {
@@ -296,6 +348,10 @@ onUnmounted(() => {
   background: rgba(248, 252, 255, 0.86);
   border-bottom: 1px solid rgba(15, 23, 42, 0.08);
   padding: 0 18px;
+}
+
+.app-shell__bar--public {
+  padding-left: 24px;
 }
 
 .topbar-copy h1 {
@@ -309,9 +365,24 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
+.topbar-user-chip {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.topbar-env-chip {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
 .app-shell__main {
   position: relative;
   min-height: 100vh;
+}
+
+.app-shell__main--public {
+  padding-left: 0 !important;
 }
 
 .app-shell__background {

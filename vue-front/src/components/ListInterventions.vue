@@ -303,7 +303,6 @@ import autoTable from 'jspdf-autotable'
 import { api } from '/api.js'
 
 const interventionTypes = ['Aérien', 'Façade', 'Chambre', 'Immeuble', 'PLP', 'SAV', 'PSER']
-let interventionsMemoryCache = null
 
 export default {
   name: 'ListInterventions',
@@ -349,7 +348,6 @@ export default {
   },
 
   async mounted() {
-    this.hydrateFromCache()
     await this.fetchInterventions()
   },
 
@@ -477,32 +475,16 @@ export default {
   },
 
   methods: {
-    hydrateFromCache() {
-      if (Array.isArray(interventionsMemoryCache) && interventionsMemoryCache.length) {
-        this.interventions = interventionsMemoryCache
-        this.isLoading = false
-      }
-    },
-
-    persistCache() {
-      interventionsMemoryCache = [...this.interventions]
-    },
-
     async fetchInterventions() {
-      if (!this.interventions.length) {
-        this.isLoading = true
-      }
+      this.isLoading = true
       this.errorMessage = ''
 
       try {
         const response = await api.get('/intervention')
         this.interventions = response.data
-        this.persistCache()
       } catch (error) {
         console.error('Erreur lors de la récupération des interventions:', error)
-        if (!this.interventions.length) {
-          this.errorMessage = "Impossible de charger les interventions pour le moment."
-        }
+        this.errorMessage = "Impossible de charger les interventions pour le moment."
       } finally {
         this.isLoading = false
       }
@@ -580,10 +562,9 @@ export default {
             ? {
                 ...intervention,
                 ...payload
-              }
+            }
             : intervention
         )
-        this.persistCache()
 
         this.closeEditDialog()
         this.showMessage('Intervention modifiée avec succès')
@@ -617,7 +598,6 @@ export default {
         this.interventions = this.interventions.filter(
           intervention => intervention._id !== this.interventionToDelete._id
         )
-        this.persistCache()
         this.showMessage('Intervention supprimée avec succès')
         this.deleteDialog = false
         this.interventionToDelete = null

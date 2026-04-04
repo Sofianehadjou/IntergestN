@@ -122,7 +122,7 @@ export default {
   },
   methods: {
     updateInvoice(updatedData) {
-      this.invoiceData = { ...updatedData }
+      this.invoiceData = updatedData
     },
     formatCurrency(value) {
       return new Intl.NumberFormat('fr-FR', {

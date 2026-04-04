@@ -3,7 +3,7 @@
     <section class="hero">
       <div>
         <p class="eyebrow">Tableau de bord</p>
-        <h1>Bonjour Sofiane, voici ton activité</h1>
+        <h1>Bonjour {{ displayName }}, voici ton activité</h1>
         <p class="hero-copy">
           Un point rapide sur le mois en cours, les revenus récents et les
           dernières interventions enregistrées.
@@ -229,6 +229,20 @@ export default {
         .sort((a, b) => new Date(b.date) - new Date(a.date))[0]
 
       return new Date(latest.date).toLocaleDateString('fr-FR')
+    },
+
+    displayName() {
+      const user = this.$store.getters.user
+
+      if (user?.pseudo) {
+        return user.pseudo
+      }
+
+      if (user?.email) {
+        return user.email.split('@')[0]
+      }
+
+      return 'Utilisateur'
     }
   },
 

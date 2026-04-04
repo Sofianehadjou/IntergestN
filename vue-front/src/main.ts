@@ -2,21 +2,16 @@ import './assets/main.css'
 
 import { createApp } from 'vue'
 import App from './App.vue'
-import { createRouter, createWebHistory } from 'vue-router'
-import Home from './views/Home.vue' 
-import Interventions from './views/Interventions.vue' 
-import Facturation from './views/Facturation.vue' 
-import Revenues from './views/Revenues.vue' 
-import Login from './components/auth/Login.vue';
-import Register from './components/auth/Register.vue';
-import Logout from './components/auth/Logout.vue';
-import fr from 'date-fns/locale/fr'; // Importez le format de date français
+import { createRouter, createWebHashHistory } from 'vue-router'
+import Interventions from './views/Interventions.vue'
+import Facturation from './views/Facturation.vue'
+import Revenues from './views/Revenues.vue'
+import Profile from './views/Profile.vue'
+import Login from './components/auth/Login.vue'
+import Register from './components/auth/Register.vue'
+import Logout from './components/auth/Logout.vue'
+import store from './store'
 
-import store from './store';
-
-
-
-// Vuetify
 import 'vuetify/styles'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
@@ -47,46 +42,37 @@ const vuetify = createVuetify({
   }
 })
 
-// Assurez-vous que cette section est unique et bien configurée
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHashHistory(),
   routes: [
-    { path: '/', component: Dashboard, meta: { requiresAuth: false } },
-    { path: '/interventions', component: Interventions, meta: { requiresAuth: false }},
-    { path: '/revenues', component: Revenues, meta: { requiresAuth: false } },
-    { path: '/facturation', component:  Facturation, meta: { requiresAuth: false } },
-    { path: '/login', component: Login, meta: { requiresAuth: false } },
-    { path: '/register', component: Register, meta: { requiresAuth: false } },
-    { path: '/logout', component: Logout, meta: { requiresAuth: false } },
-    { path: '/logout', component: Logout, meta: { requiresAuth: false } },
-
-    // Ajoutez d'autres routes ici au besoin
-  ],
+    { path: '/', component: Dashboard, meta: { requiresAuth: true } },
+    { path: '/interventions', component: Interventions, meta: { requiresAuth: true } },
+    { path: '/revenues', component: Revenues, meta: { requiresAuth: true } },
+    { path: '/facturation', component: Facturation, meta: { requiresAuth: true } },
+    { path: '/profile', component: Profile, meta: { requiresAuth: true } },
+    { path: '/login', component: Login, meta: { guestOnly: true } },
+    { path: '/register', component: Register, meta: { guestOnly: true } },
+    { path: '/logout', component: Logout, meta: { requiresAuth: true } }
+  ]
 })
 
+store.dispatch('initializeAuth')
+
 router.beforeEach((to, from, next) => {
-  // Vérifier si la route nécessite une authentification
-  if (to.matched.some(record => record.meta.requiresAuth)) {
-    // Vérifier si l'utilisateur est authentifié en utilisant le store Vuex
-    const isAuthenticated = store.getters.isAuthenticated;
-    // Vérifier si l'utilisateur est déjà sur la page de connexion
-    const isLoginPage = to.path === '/login';
-    if (!isAuthenticated && !isLoginPage) {
-      // Rediriger vers la page de connexion si l'utilisateur n'est pas authentifié
-      next('/login');
-    } else {
-      // Continuer vers la route protégée si l'utilisateur est authentifié
-      next();
-    }
-  } else {
-    // Si la route ne nécessite pas d'authentification, continuer normalement
-    next();
+  const isAuthenticated = store.getters.isAuthenticated
+
+  if (to.matched.some(record => record.meta.requiresAuth) && !isAuthenticated) {
+    next('/login')
+    return
   }
-});
 
+  if (to.matched.some(record => record.meta.guestOnly) && isAuthenticated) {
+    next('/')
+    return
+  }
 
-
-
+  next()
+})
 
 const app = createApp(App)
 
