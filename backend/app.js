@@ -11,9 +11,22 @@ app.use(cors());
 
 const Intervention = require('./models/Intervention');
 
-mongoose.connect(process.env.DB_CONNECTION, { useNewUrlParser: true, useUnifiedTopology: true })
-  .then(() => console.log('Connexion à MongoDB réussie !'))
-  .catch(error => console.error('Connexion à MongoDB échouée !', error));
+if (!process.env.DB_CONNECTION) {
+  console.error('DB_CONNECTION is missing')
+  process.exit(1)
+}
+
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is missing')
+  process.exit(1)
+}
+
+mongoose.connect(process.env.DB_CONNECTION)
+  .then(() => console.log('Connexion a MongoDB reussie !'))
+  .catch(error => {
+    console.error('Connexion a MongoDB echouee !', error)
+    process.exit(1)
+  });
 
 
 

@@ -1,6 +1,16 @@
 const http = require('http');
 const app = require('./app');
 
+process.on('uncaughtException', error => {
+  console.error('Uncaught exception:', error)
+  process.exit(1)
+})
+
+process.on('unhandledRejection', error => {
+  console.error('Unhandled rejection:', error)
+  process.exit(1)
+})
+
 const normalizePort = val => {
   const port = parseInt(val, 10);
 
@@ -12,7 +22,7 @@ const normalizePort = val => {
   }
   return false;
 };
-const port = normalizePort(process.env.PORT || '3000');
+const port = normalizePort(process.env.PORT || '3000');
 app.set('port', port);
 
 const errorHandler = error => {
@@ -44,6 +54,6 @@ server.on('listening', () => {
   console.log('Listening on ' + bind);
 });
 
-
+console.log('Starting backend on port', port)
 
 server.listen(port);
