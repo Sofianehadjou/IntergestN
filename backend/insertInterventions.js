@@ -1,8 +1,14 @@
+require('dotenv').config();
 const mongoose = require('mongoose');
-const Intervention = require('./models/intervention'); // Import du modèle Intervention
+const Intervention = require('./models/Intervention'); // Import du modèle Intervention
 
 // Connexion à MongoDB
-mongoose.connect('mongodb+srv://baracreo:Madrid93.@cluster0.a6dxnoa.mongodb.net/?retryWrites=true&w=majority&appName=AtlasApp', {
+if (!process.env.DB_CONNECTION) {
+  console.error('DB_CONNECTION is missing');
+  process.exit(1);
+}
+
+mongoose.connect(process.env.DB_CONNECTION, {
   useNewUrlParser: true,
   useUnifiedTopology: true
 }).then(() => {
